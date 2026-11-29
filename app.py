@@ -11,7 +11,7 @@ st.set_page_config(
 st.title("Korean Reading & Grammar Analyzer")
 st.write("ระบบวิเคราะห์บทความภาษาเกาหลี สกัดคำศัพท์ ไวยากรณ์ และสร้างแบบฝึกหัด Cloze Test")
 st.info("ผู้จัดทำ: จิรายุ สุขช่วง | รหัสนิสิต: 6840031222 | รายวิชา: Programming for NLP")
-
+st.caption("หมายเหตุ: สามารถตั้งค่าการวิเคราะห์ (ระดับความยากเป้าหมาย และจำนวนข้อแบบฝึกหัด) ได้ที่ปุ่ม >> มุมซ้ายบน")
 
 @st.cache_resource
 def get_gemini_client(api_key: str):
