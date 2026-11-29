@@ -12,7 +12,7 @@ st.set_page_config(
 
 st.title("Korean Reading & Grammar Analyzer")
 st.write("ระบบวิเคราะห์บทความภาษาเกาหลี สกัดคำศัพท์ ไวยากรณ์ และสร้างแบบฝึกหัด Cloze Test")
-st.info("ผู้จัดทำ: [จิรายุ สุขช่วง] | รหัสนิสิต: [6840031222] | รายวิชา: Programming for NLP")
+st.info("ผู้จัดทำ: จิรายุ สุขช่วง | รหัสนิสิต: 6840031222 | รายวิชา: Programming for NLP")
 
 
 @st.cache_resource
