@@ -69,3 +69,51 @@ Constraint: ตอบกลับเป็น JSON format เท่านั้�
                 time.sleep(2)
 
     raise last_error
+
+
+def build_dataframes(result: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    df_vocab = pd.DataFrame(result.get("vocabulary", []))
+    if not df_vocab.empty:
+        df_vocab = df_vocab.copy()
+        df_vocab.columns = [
+            "คำศัพท์ (รูปพจนานุกรม)",
+            "คำที่พบในบทความ",
+            "ชนิดของคำ (POS)",
+            "ความหมาย",
+            "ระดับความยาก",
+            "ประโยคตัวอย่าง",
+            "คำแปลตัวอย่าง"
+        ]
+
+    df_grammar = pd.DataFrame(result.get("grammar", []))
+    if not df_grammar.empty:
+        df_grammar = df_grammar.copy()
+        df_grammar.columns = [
+            "โครงสร้างไวยากรณ์",
+            "ความหมายและการใช้งาน",
+            "ประโยคตัวอย่างจากบทความ"
+        ]
+
+    df_cloze = pd.DataFrame(result.get("cloze_test", []))
+    if not df_cloze.empty:
+        df_cloze = df_cloze.copy()
+        df_cloze.columns = [
+            "ข้อที่",
+            "ประโยคคำถาม",
+            "ตัวเลือก",
+            "เฉลย",
+            "คำอธิบายละเอียด"
+        ]
+
+    return df_vocab, df_grammar, df_cloze
+
+
+def summarize_vocabulary(df_vocab: pd.DataFrame) -> pd.DataFrame:
+    if df_vocab.empty:
+        return pd.DataFrame()
+    summary = (
+        df_vocab.groupby("ชนิดของคำ (POS)", as_index=False)
+        .agg(word_count=("คำศัพท์ (รูปพจนานุกรม)", "count"))
+        .sort_values("word_count", ascending=False)
+    )
+    return summary
