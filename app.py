@@ -1,7 +1,5 @@
 import streamlit as st
 import pandas as pd
-import seaborn as sns
-import matplotlib.pyplot as plt
 from google import genai
 from nlp_logic import analyze_korean_passage, build_dataframes, summarize_vocabulary
 
@@ -142,12 +140,12 @@ if "result" in st.session_state:
             with col_tbl:
                 st.dataframe(df_pos_summary, use_container_width=True, hide_index=True)
             with col_chart:
-                fig, ax = plt.subplots(figsize=(6, 3.5))
-                sns.barplot(data=df_pos_summary, x="word_count", y="ชนิดของคำ (POS)", ax=ax)
-                ax.set_title("Vocabulary Count by Part of Speech")
-                ax.set_xlabel("Count")
-                ax.set_ylabel("Part of Speech")
-                st.pyplot(fig)
+                st.bar_chart(
+                    data=df_pos_summary,
+                    x="ชนิดของคำ (POS)",
+                    y="word_count",
+                    horizontal=True
+                )
 
     with out_grammar:
         if not df_grammar.empty:
