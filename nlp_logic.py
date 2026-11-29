@@ -1,5 +1,6 @@
 import re
 import json
+import time
 import pandas as pd
 from google import genai
 from google.genai import types
@@ -48,60 +49,23 @@ Constraint: ตอบกลับเป็น JSON format เท่านั้�
    - "explanation": คำอธิบายเหตุผลภาษาไทย
 """
 
-    response = client.models.generate_content(
-        model="gemini-3.8-flash",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            temperature=0.2
-        )
-    )
-    return json.loads(response.text)
+    models_to_try = ["gemini-3.8-flash", "gemini-3.5-flash-lite"]
+    last_error = None
 
+    for model_name in models_to_try:
+        for attempt in range(2):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        temperature=0.2
+                    )
+                )
+                return json.loads(response.text)
+            except Exception as e:
+                last_error = e
+                time.sleep(2)
 
-def build_dataframes(result: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    df_vocab = pd.DataFrame(result.get("vocabulary", []))
-    if not df_vocab.empty:
-        df_vocab = df_vocab.copy()
-        df_vocab.columns = [
-            "คำศัพท์ (รูปพจนานุกรม)",
-            "คำที่พบในบทความ",
-            "ชนิดของคำ (POS)",
-            "ความหมาย",
-            "ระดับความยาก",
-            "ประโยคตัวอย่าง",
-            "คำแปลตัวอย่าง"
-        ]
-
-    df_grammar = pd.DataFrame(result.get("grammar", []))
-    if not df_grammar.empty:
-        df_grammar = df_grammar.copy()
-        df_grammar.columns = [
-            "โครงสร้างไวยากรณ์",
-            "ความหมายและการใช้งาน",
-            "ประโยคตัวอย่างจากบทความ"
-        ]
-
-    df_cloze = pd.DataFrame(result.get("cloze_test", []))
-    if not df_cloze.empty:
-        df_cloze = df_cloze.copy()
-        df_cloze.columns = [
-            "ข้อที่",
-            "ประโยคคำถาม",
-            "ตัวเลือก",
-            "เฉลย",
-            "คำอธิบายละเอียด"
-        ]
-
-    return df_vocab, df_grammar, df_cloze
-
-
-def summarize_vocabulary(df_vocab: pd.DataFrame) -> pd.DataFrame:
-    if df_vocab.empty:
-        return pd.DataFrame()
-    summary = (
-        df_vocab.groupby("ชนิดของคำ (POS)", as_index=False)
-        .agg(word_count=("คำศัพท์ (รูปพจนานุกรม)", "count"))
-        .sort_values("word_count", ascending=False)
-    )
-    return summary
+    raise last_error
