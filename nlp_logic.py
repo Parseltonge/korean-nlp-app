@@ -49,10 +49,10 @@ Constraint: ตอบกลับเป็น JSON format เท่านั้�
    - "explanation": คำอธิบายเหตุผลภาษาไทย
 """
 
-   models_to_try = ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
     last_error = None
 
-   for model_name in models_to_try:
+    for model_name in models_to_try:
         for attempt in range(1):
             try:
                 response = client.models.generate_content(
